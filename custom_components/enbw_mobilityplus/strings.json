@@ -44,10 +44,18 @@
       "last_session_energy": { "name": "Last session energy" },
       "last_session_cost": { "name": "Last session cost" },
       "last_session_end": { "name": "Last session ended" },
-      "month_cost": { "name": "Charging cost this month" }
+      "month_cost": { "name": "Charging cost this month" },
+      "active_tariff": { "name": "Active tariff" },
+      "payment_method": { "name": "Payment method" },
+      "vehicle": { "name": "Vehicle" },
+      "contract_state": { "name": "Contract status" },
+      "charging_cards": { "name": "Charging cards" },
+      "last_invoice": { "name": "Last invoice" },
+      "last_booking": { "name": "Last booking" }
     },
     "binary_sensor": {
-      "charging_active": { "name": "Charging active" }
+      "charging_active": { "name": "Charging active" },
+      "autocharge_active": { "name": "AutoCharge active" }
     }
   }
 }

@@ -1,4 +1,4 @@
-"""Shared EnBW API client: token handling, charging-account-id, headers, retries."""
+"""Shared EnBW API client: token handling, profile/account-id, headers, retries."""
 from __future__ import annotations
 
 import logging
@@ -33,6 +33,7 @@ class EnbwClient:
         self._access_token: str | None = None
         self._install_id = str(uuid.uuid4())
         self.account_id: str | None = None
+        self.profile: dict | None = None
 
     async def _ensure_token(self) -> None:
         try:
@@ -64,27 +65,28 @@ class EnbwClient:
             headers["charging-account-id"] = self.account_id
         return headers
 
-    async def _fetch_account_id(self) -> str | None:
+    async def fetch_profile(self) -> dict | None:
+        """Direct profiles call (no account-id needed); caches account id + profile."""
+        await self._ensure_token()
         async with self._session.get(PROFILES_URL, headers=self._headers()) as resp:
             resp.raise_for_status()
             profiles = await resp.json()
-        if not isinstance(profiles, list) or not profiles:
-            return None
-        active = next((p for p in profiles if p.get("active")), None)
-        chosen = active or profiles[0]
-        acc = chosen.get("chargingAccountId")
-        if not acc:
-            acc = next(
+        chosen = None
+        if isinstance(profiles, list) and profiles:
+            chosen = next((p for p in profiles if p.get("active")), None) or profiles[0]
+            acc = chosen.get("chargingAccountId") or next(
                 (p.get("chargingAccountId") for p in profiles if p.get("chargingAccountId")),
                 None,
             )
-        return acc
+            self.account_id = acc
+        self.profile = chosen
+        return chosen
 
     async def get_json(self, url: str, params: dict | None = None):
-        """GET with auth; refreshes token on 401 and account-id on 400, once each."""
+        """GET with auth; refreshes token on 401 and profile/account on 400, once each."""
         await self._ensure_token()
         if self.account_id is None:
-            self.account_id = await self._fetch_account_id()
+            await self.fetch_profile()
         try:
             return await self._raw_get(url, params)
         except aiohttp.ClientResponseError as err:
@@ -92,10 +94,19 @@ class EnbwClient:
                 await self._ensure_token()
                 return await self._raw_get(url, params)
             if err.status == 400:
-                # account id may be stale/missing -> refresh and retry once
-                self.account_id = await self._fetch_account_id()
+                await self.fetch_profile()
                 return await self._raw_get(url, params)
             raise
+
+    async def get_json_safe(self, url: str, default, params: dict | None = None):
+        """Like get_json but returns `default` on error (for non-critical endpoints)."""
+        try:
+            return await self.get_json(url, params)
+        except ConfigEntryAuthFailed:
+            raise
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("EnBW request to %s failed: %s", url, err)
+            return default
 
     async def _raw_get(self, url: str, params: dict | None):
         async with self._session.get(

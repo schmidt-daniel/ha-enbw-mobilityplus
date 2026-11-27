@@ -16,6 +16,13 @@ Entities created:
   location/operator/evse_id as attributes
 - `sensor` last session energy / cost / ended (from history) and charging cost this month
 
+**Account** (from the profile + billing endpoints)
+- `sensor` active tariff, payment method, vehicle, charging cards (count), contract status
+- `sensor` last invoice (€) and last booking (€), with date/number as attributes
+- `binary_sensor` AutoCharge active
+
+(Contract status and AutoCharge are disabled by default — enable them in the entity settings.)
+
 ## How auth works
 The app authenticates via Auth0 (OAuth2 + PKCE), public client — no client secret. Because
 the app requests `offline_access`, you get a long-lived **refresh_token**. The integration

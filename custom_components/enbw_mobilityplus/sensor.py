@@ -1,4 +1,4 @@
-"""Sensors: voucher balances + charging monitor + history."""
+"""Sensors: vouchers + account (profile/cards/invoices/bookings) + charging monitor."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -39,22 +39,55 @@ def _parse_dt(value) -> datetime | None:
     return parsed
 
 
+# --- small accessors --------------------------------------------------------------
+
+
 def _active(data: dict | None) -> dict | None:
     sessions = (data or {}).get("active") or []
     return sessions[0] if sessions else None
 
 
-def _last(data: dict | None) -> dict | None:
+def _last_session(data: dict | None) -> dict | None:
     hist = (data or {}).get("history") or []
     return hist[0] if hist else None
 
 
-# ---------------------------------------------------------------- charging sensors
+def _profile(data: dict | None) -> dict:
+    return (data or {}).get("profile") or {}
+
+
+def _contract_state(data: dict | None):
+    ci = _profile(data).get("contractInfo") or {}
+    cs = ci.get("contractState")
+    if isinstance(cs, str):
+        return cs
+    if isinstance(cs, dict):
+        return cs.get("value") or cs.get("state") or cs.get("name") or cs.get("status")
+    return ci.get("status") or ci.get("contractNumber")
+
+
+def _last_invoice(data: dict | None) -> dict | None:
+    inv = (data or {}).get("invoices") or []
+    return inv[0] if inv else None
+
+
+def _last_invoice_doc(data: dict | None) -> dict | None:
+    docs = (_last_invoice(data) or {}).get("documents") or []
+    return docs[0] if docs else None
+
+
+def _last_booking(data: dict | None) -> dict | None:
+    b = (data or {}).get("bookings") or []
+    return b[0] if b else None
+
+
+# --- description ------------------------------------------------------------------
 
 
 @dataclass(frozen=True, kw_only=True)
 class EnbwSensorDescription(SensorEntityDescription):
-    value_fn: Callable[[dict], StateType]
+    value_fn: Callable[[dict], StateType | datetime]
+    attr_fn: Callable[[dict], dict | None] | None = None
 
 
 CHARGING_SENSORS: tuple[EnbwSensorDescription, ...] = (
@@ -66,6 +99,20 @@ CHARGING_SENSORS: tuple[EnbwSensorDescription, ...] = (
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: (_active(d) or {}).get("lastChargingPowerInKw"),
+        attr_fn=lambda d: (
+            {
+                "address": (_active(d) or {}).get("address"),
+                "operator": (_active(d) or {}).get("operator"),
+                "evse_id": (_active(d) or {}).get("evseId"),
+                "charge_point_type": (_active(d) or {}).get("chargePointType"),
+                "transaction_id": (_active(d) or {}).get("transactionId"),
+                "blocking_fee_in_seconds": (_active(d) or {}).get(
+                    "durationUntilBlockingFeeStartInSeconds"
+                ),
+            }
+            if _active(d)
+            else None
+        ),
     ),
     EnbwSensorDescription(
         key="charging_energy",
@@ -106,14 +153,23 @@ CHARGING_SENSORS: tuple[EnbwSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: (_active(d) or {}).get("batteryStateOfChargeInPercent"),
     ),
-    # --- history / standalone ---
     EnbwSensorDescription(
         key="last_session_energy",
         translation_key="last_session_energy",
         icon="mdi:history",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda d: (_last(d) or {}).get("energyInKwh"),
+        value_fn=lambda d: (_last_session(d) or {}).get("energyInKwh"),
+        attr_fn=lambda d: (
+            {
+                "address": (_last_session(d) or {}).get("address"),
+                "operator": (_last_session(d) or {}).get("operator"),
+                "started_at": _parse_dt((_last_session(d) or {}).get("startedAt")),
+                "price_per_kwh_cent": (_last_session(d) or {}).get("chargingPricePerKwhInCent"),
+            }
+            if _last_session(d)
+            else None
+        ),
     ),
     EnbwSensorDescription(
         key="last_session_cost",
@@ -122,14 +178,14 @@ CHARGING_SENSORS: tuple[EnbwSensorDescription, ...] = (
         native_unit_of_measurement="EUR",
         device_class=SensorDeviceClass.MONETARY,
         state_class=SensorStateClass.TOTAL,
-        value_fn=lambda d: (_last(d) or {}).get("totalCostsInEur"),
+        value_fn=lambda d: (_last_session(d) or {}).get("totalCostsInEur"),
     ),
     EnbwSensorDescription(
         key="last_session_end",
         translation_key="last_session_end",
         icon="mdi:clock-end",
         device_class=SensorDeviceClass.TIMESTAMP,
-        value_fn=lambda d: _parse_dt((_last(d) or {}).get("stoppedAt")),
+        value_fn=lambda d: _parse_dt((_last_session(d) or {}).get("stoppedAt")),
     ),
     EnbwSensorDescription(
         key="month_cost",
@@ -143,26 +199,97 @@ CHARGING_SENSORS: tuple[EnbwSensorDescription, ...] = (
 )
 
 
+ACCOUNT_SENSORS: tuple[EnbwSensorDescription, ...] = (
+    EnbwSensorDescription(
+        key="active_tariff",
+        translation_key="active_tariff",
+        icon="mdi:tag-text",
+        value_fn=lambda d: _profile(d).get("tarifName"),
+    ),
+    EnbwSensorDescription(
+        key="payment_method",
+        translation_key="payment_method",
+        icon="mdi:credit-card-outline",
+        value_fn=lambda d: _profile(d).get("paymentProfileName"),
+    ),
+    EnbwSensorDescription(
+        key="vehicle",
+        translation_key="vehicle",
+        icon="mdi:car-electric",
+        value_fn=lambda d: _profile(d).get("vehicleIdentifier"),
+    ),
+    EnbwSensorDescription(
+        key="contract_state",
+        translation_key="contract_state",
+        icon="mdi:file-document-outline",
+        entity_registry_enabled_default=False,
+        value_fn=_contract_state,
+    ),
+    EnbwSensorDescription(
+        key="charging_cards",
+        translation_key="charging_cards",
+        icon="mdi:card-multiple",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: len((d or {}).get("cards") or []),
+        attr_fn=lambda d: {
+            "enabled": sum(1 for c in ((d or {}).get("cards") or []) if c.get("enabled")),
+            "card_numbers": [
+                c.get("chargingCardNumber")
+                for c in ((d or {}).get("cards") or [])
+                if c.get("chargingCardNumber")
+            ],
+        },
+    ),
+    EnbwSensorDescription(
+        key="last_invoice",
+        translation_key="last_invoice",
+        icon="mdi:file-document",
+        native_unit_of_measurement="EUR",
+        device_class=SensorDeviceClass.MONETARY,
+        value_fn=lambda d: (_last_invoice_doc(d) or {}).get("documentAmount"),
+        attr_fn=lambda d: {
+            "invoice_no": (_last_invoice(d) or {}).get("invoiceNo"),
+            "date": _parse_dt((_last_invoice_doc(d) or {}).get("documentDate")),
+            "invoice_count": len((d or {}).get("invoices") or []),
+        },
+    ),
+    EnbwSensorDescription(
+        key="last_booking",
+        translation_key="last_booking",
+        icon="mdi:bank-transfer",
+        native_unit_of_measurement="EUR",
+        device_class=SensorDeviceClass.MONETARY,
+        value_fn=lambda d: (_last_booking(d) or {}).get("amountInEUR"),
+        attr_fn=lambda d: {
+            "description": (_last_booking(d) or {}).get("description"),
+            "type": (_last_booking(d) or {}).get("type"),
+            "date": _parse_dt((_last_booking(d) or {}).get("date")),
+        },
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     data = hass.data[DOMAIN][entry.entry_id]
-    wallet = data["wallet"]
+    account = data["account"]
     charging = data["charging"]
 
-    entities: list[SensorEntity] = [EnbwTotalBalanceSensor(wallet, entry)]
-    for credit in wallet.data.get("credits", []):
-        entities.append(EnbwCreditSensor(wallet, entry, credit["id"]))
-
+    entities: list[SensorEntity] = [EnbwTotalBalanceSensor(account, entry)]
+    for credit in account.data.get("credits", []):
+        entities.append(EnbwCreditSensor(account, entry, credit["id"]))
+    for desc in ACCOUNT_SENSORS:
+        entities.append(EnbwDataSensor(account, entry, desc))
     for desc in CHARGING_SENSORS:
-        entities.append(EnbwChargingSensor(charging, entry, desc))
+        entities.append(EnbwDataSensor(charging, entry, desc))
 
     async_add_entities(entities)
 
 
-# ------------------------------------------------------------------- base + vouchers
+# --- entities ---------------------------------------------------------------------
 
 
 class _BaseEntity(CoordinatorEntity, SensorEntity):
@@ -250,10 +377,9 @@ class EnbwCreditSensor(_BaseEntity):
         }
 
 
-# ------------------------------------------------------------------- charging sensor
+class EnbwDataSensor(_BaseEntity):
+    """Generic sensor driven by an EnbwSensorDescription (value_fn / attr_fn)."""
 
-
-class EnbwChargingSensor(_BaseEntity):
     entity_description: EnbwSensorDescription
 
     def __init__(self, coordinator, entry: ConfigEntry, desc: EnbwSensorDescription) -> None:
@@ -267,25 +393,6 @@ class EnbwChargingSensor(_BaseEntity):
 
     @property
     def extra_state_attributes(self) -> dict | None:
-        # Expose full session context on the active-session sensors.
-        if self.entity_description.key == "charging_power":
-            s = _active(self.coordinator.data)
-            if s:
-                return {
-                    "address": s.get("address"),
-                    "operator": s.get("operator"),
-                    "evse_id": s.get("evseId"),
-                    "charge_point_type": s.get("chargePointType"),
-                    "transaction_id": s.get("transactionId"),
-                    "blocking_fee_in_seconds": s.get("durationUntilBlockingFeeStartInSeconds"),
-                }
-        if self.entity_description.key == "last_session_energy":
-            s = _last(self.coordinator.data)
-            if s:
-                return {
-                    "address": s.get("address"),
-                    "operator": s.get("operator"),
-                    "started_at": _parse_dt(s.get("startedAt")),
-                    "price_per_kwh_cent": s.get("chargingPricePerKwhInCent"),
-                }
+        if self.entity_description.attr_fn:
+            return self.entity_description.attr_fn(self.coordinator.data)
         return None

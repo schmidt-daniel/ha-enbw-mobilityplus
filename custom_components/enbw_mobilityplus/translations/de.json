@@ -44,10 +44,18 @@
       "last_session_energy": { "name": "Letzte Sitzung: Energie" },
       "last_session_cost": { "name": "Letzte Sitzung: Kosten" },
       "last_session_end": { "name": "Letzte Sitzung beendet" },
-      "month_cost": { "name": "Ladekosten diesen Monat" }
+      "month_cost": { "name": "Ladekosten diesen Monat" },
+      "active_tariff": { "name": "Aktiver Tarif" },
+      "payment_method": { "name": "Zahlungsart" },
+      "vehicle": { "name": "Fahrzeug" },
+      "contract_state": { "name": "Vertragsstatus" },
+      "charging_cards": { "name": "Ladekarten" },
+      "last_invoice": { "name": "Letzte Rechnung" },
+      "last_booking": { "name": "Letzte Buchung" }
     },
     "binary_sensor": {
-      "charging_active": { "name": "Ladevorgang aktiv" }
+      "charging_active": { "name": "Ladevorgang aktiv" },
+      "autocharge_active": { "name": "AutoCharge aktiv" }
     }
   }
 }
