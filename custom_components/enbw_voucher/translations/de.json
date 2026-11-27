@@ -35,9 +35,19 @@
   },
   "entity": {
     "sensor": {
-      "total_balance": {
-        "name": "Gutschein-Guthaben gesamt"
-      }
+      "total_balance": { "name": "Gutschein-Guthaben gesamt" },
+      "charging_power": { "name": "Ladeleistung" },
+      "charging_energy": { "name": "Geladene Energie" },
+      "charging_cost": { "name": "Ladekosten" },
+      "charging_duration": { "name": "Ladedauer" },
+      "charging_soc": { "name": "Akku-Ladestand" },
+      "last_session_energy": { "name": "Letzte Sitzung: Energie" },
+      "last_session_cost": { "name": "Letzte Sitzung: Kosten" },
+      "last_session_end": { "name": "Letzte Sitzung beendet" },
+      "month_cost": { "name": "Ladekosten diesen Monat" }
+    },
+    "binary_sensor": {
+      "charging_active": { "name": "Ladevorgang aktiv" }
     }
   }
 }

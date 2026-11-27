@@ -1,22 +1,32 @@
-"""EnBW mobility+ voucher integration."""
+"""EnBW mobility+ voucher + charging-monitor integration."""
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
+from .api import EnbwClient
 from .const import DOMAIN
-from .coordinator import EnbwVoucherCoordinator
+from .coordinator import EnbwChargingCoordinator, EnbwVoucherCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up EnBW voucher from a config entry."""
-    coordinator = EnbwVoucherCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
+    """Set up EnBW from a config entry."""
+    client = EnbwClient(hass, entry)
+    wallet = EnbwVoucherCoordinator(hass, entry, client)
+    charging = EnbwChargingCoordinator(hass, entry, client)
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    # Wallet first — it also validates auth and fetches the charging-account-id.
+    await wallet.async_config_entry_first_refresh()
+    await charging.async_config_entry_first_refresh()
+
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
+        "client": client,
+        "wallet": wallet,
+        "charging": charging,
+    }
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

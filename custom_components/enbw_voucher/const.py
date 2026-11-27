@@ -20,6 +20,8 @@ CUSTOM_SCOPE = (
 # (j22.a() -> index 3), NOT engage-appapi.
 API_BASE = "https://api.emp.emob-enbw.com/emobility-complete/api"
 WALLET_URL = f"{API_BASE}/v2/voucher/wallet"
+ACTIVE_URL = f"{API_BASE}/v2/chargings/active"
+HISTORY_URL = f"{API_BASE}/v2/chargings/history"
 # The wallet is scoped to a charging account; the app sends a "charging-account-id"
 # header taken from the active profile. We fetch it from here first.
 PROFILES_URL = f"{API_BASE}/v1/profiles"
@@ -34,4 +36,8 @@ VERSION_CODE = "428"
 CONF_REFRESH_TOKEN = "refresh_token"
 CONF_REDIRECT_URL = "redirect_url"
 
-UPDATE_INTERVAL_MINUTES = 30
+# Polling intervals
+WALLET_UPDATE_MINUTES = 30
+CHARGING_ACTIVE_SECONDS = 60       # while a session is running
+CHARGING_IDLE_SECONDS = 600        # when nothing is charging
+HISTORY_LIMIT = 5

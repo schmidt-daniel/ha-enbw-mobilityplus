@@ -35,9 +35,19 @@
   },
   "entity": {
     "sensor": {
-      "total_balance": {
-        "name": "Total voucher balance"
-      }
+      "total_balance": { "name": "Total voucher balance" },
+      "charging_power": { "name": "Charging power" },
+      "charging_energy": { "name": "Charging energy" },
+      "charging_cost": { "name": "Charging cost" },
+      "charging_duration": { "name": "Charging duration" },
+      "charging_soc": { "name": "Battery charge" },
+      "last_session_energy": { "name": "Last session energy" },
+      "last_session_cost": { "name": "Last session cost" },
+      "last_session_end": { "name": "Last session ended" },
+      "month_cost": { "name": "Charging cost this month" }
+    },
+    "binary_sensor": {
+      "charging_active": { "name": "Charging active" }
     }
   }
 }

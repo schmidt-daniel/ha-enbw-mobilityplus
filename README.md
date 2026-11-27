@@ -4,9 +4,17 @@ Shows the balance of your EnBW mobility+ gift cards / vouchers (Gutscheinkarten)
 Home Assistant sensors. Polls `v2/voucher/wallet` from the EnBW app API every 30 min.
 
 Entities created:
-- `sensor.enbw_mobility_total_voucher_balance` — sum of remaining balance (attributes: counts)
-- one `sensor.*` per voucher — remaining balance, with attributes: original amount, code,
-  valid_until, redeemed_at, description.
+
+**Vouchers**
+- `sensor` total voucher balance (sum of remaining balance)
+- one `sensor` per voucher — remaining balance (+ code, valid_until, description).
+
+**Charging monitor** (polls fast while charging, slowly when idle)
+- `binary_sensor` charging active
+- `sensor` charging power (kW), charging energy (kWh), charging cost (€), charging duration
+  (min), battery charge (%) — populated during an active session; the power sensor also carries
+  location/operator/evse_id as attributes
+- `sensor` last session energy / cost / ended (from history) and charging cost this month
 
 ## How auth works
 The app authenticates via Auth0 (OAuth2 + PKCE), public client — no client secret. Because
