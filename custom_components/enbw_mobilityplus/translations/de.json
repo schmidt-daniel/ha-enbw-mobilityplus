@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "EnBW mobility+ Gutscheine",
+        "title": "EnBW mobility+",
         "description": "Wie möchtest du dich anmelden?",
         "menu_options": {
           "browser": "Login über Browser (empfohlen)",

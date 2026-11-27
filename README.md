@@ -1,4 +1,4 @@
-# EnBW mobility+ Voucher — Home Assistant integration
+# EnBW mobility+ — Home Assistant integration
 
 Shows the balance of your EnBW mobility+ gift cards / vouchers (Gutscheinkarten) as
 Home Assistant sensors. Polls `v2/voucher/wallet` from the EnBW app API every 30 min.
@@ -35,18 +35,18 @@ rotated refresh_token automatically). Static gateway keys (`Ocp-Apim-Subscriptio
 **Via HACS (recommended)**
 1. HACS → ⋮ (top right) → **Custom repositories**.
 2. Repository: `https://github.com/schmidt-daniel/ha-enbw-mobilityplus`, Type: **Integration** → **Add**.
-3. Open the new "EnBW mobility+ Voucher" entry → **Download**.
+3. Open the new "EnBW mobility+" entry → **Download**.
 4. **Restart Home Assistant.**
 
 **Manual**
-Copy the folder `custom_components/enbw_voucher/` into your Home Assistant config dir:
+Copy the folder `custom_components/enbw_mobilityplus/` into your Home Assistant config dir:
 ```
-<ha-config>/custom_components/enbw_voucher/
+<ha-config>/custom_components/enbw_mobilityplus/
 ```
 Restart Home Assistant.
 
 ### 2. Add it — log in directly in HA (recommended)
-Settings → Devices & Services → **Add Integration** → "EnBW mobility+ Voucher" →
+Settings → Devices & Services → **Add Integration** → "EnBW mobility+" →
 **"Log in via browser"**. HA shows a login link. Then, in **Chrome**:
 
 1. Open DevTools (F12), turn on **device emulation** (phone icon / `Ctrl+Shift+M`).
@@ -89,7 +89,7 @@ HA raises a reauth prompt — just repeat the browser login.
 ## Files
 ```
 get_refresh_token.py                     optional one-time login helper (not installed into HA)
-custom_components/enbw_voucher/
+custom_components/enbw_mobilityplus/
   manifest.json
   const.py          endpoints, keys, Auth0 config
   auth.py           Auth0 PKCE: authorize URL, code exchange, token refresh

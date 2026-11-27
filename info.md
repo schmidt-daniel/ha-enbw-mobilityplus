@@ -1,4 +1,4 @@
-# EnBW mobility+ Voucher
+# EnBW mobility+
 
 Brings your EnBW mobility+ gift card / voucher balance (Gutscheinkarten) into Home Assistant
 as sensors.

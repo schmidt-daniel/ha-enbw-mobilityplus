@@ -1,6 +1,6 @@
 """Constants for the EnBW mobility+ voucher integration."""
 
-DOMAIN = "enbw_voucher"
+DOMAIN = "enbw_mobilityplus"
 
 # Auth0 (public native client, PKCE) — extracted from EnBW mobility+ 9.0.0
 AUTH0_DOMAIN = "myenergykey.com"

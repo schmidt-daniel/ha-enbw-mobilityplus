@@ -116,6 +116,6 @@ class EnbwVoucherConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.hass.config_entries.async_reload(existing[0].entry_id)
             return self.async_abort(reason="reauth_successful")
         return self.async_create_entry(
-            title="EnBW mobility+ Voucher",
+            title="EnBW mobility+",
             data={CONF_REFRESH_TOKEN: refresh_token},
         )
