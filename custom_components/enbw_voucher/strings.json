@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EnBW mobility+ Voucher",
+        "description": "How do you want to sign in?",
+        "menu_options": {
+          "browser": "Log in via browser (recommended)",
+          "token": "Paste an existing refresh token"
+        }
+      },
+      "browser": {
+        "title": "Log in to EnBW",
+        "description": "Do this in **Chrome** (not Safari):\n\n1. Open DevTools (F12). Turn on **device emulation** (the phone icon / Ctrl+Shift+M) — this is required, otherwise EnBW's login dead-ends on a 'not logged in' page.\n2. Open the **Network** tab and tick **'Preserve log'**.\n3. Open this login link and sign in:\n\n{authorize_url}\n\n4. After login you land on a 'Du bist nicht angemeldet' page — that's expected. In the Network log, type `emob` in the filter and copy the full `emob://...?code=...` URL (right-click → Copy link address).\n5. Paste that URL below. The code is single-use, so paste it within a minute or two.",
+        "data": {
+          "redirect_url": "Pasted emob:// URL"
+        }
+      },
+      "token": {
+        "title": "Paste refresh token",
+        "description": "Paste a refresh_token (e.g. from get_refresh_token.py).",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login was rejected. Start over and paste the fresh emob:// URL / a valid token.",
+      "cannot_connect": "Could not reach the EnBW/Auth0 servers."
+    },
+    "abort": {
+      "already_configured": "Account is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_balance": {
+        "name": "Total voucher balance"
+      }
+    }
+  }
+}

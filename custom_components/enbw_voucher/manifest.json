@@ -1,0 +1,12 @@
+{
+  "domain": "enbw_voucher",
+  "name": "EnBW mobility+ Voucher",
+  "codeowners": ["@schmidt-daniel"],
+  "config_flow": true,
+  "documentation": "https://github.com/schmidt-daniel/ha-enbw-mobilityplus",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/schmidt-daniel/ha-enbw-mobilityplus/issues",
+  "requirements": [],
+  "version": "1.0.1"
+}

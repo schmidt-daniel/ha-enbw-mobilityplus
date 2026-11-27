@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EnBW mobility+ Gutscheine",
+        "description": "Wie möchtest du dich anmelden?",
+        "menu_options": {
+          "browser": "Login über Browser (empfohlen)",
+          "token": "Vorhandenen Refresh-Token einfügen"
+        }
+      },
+      "browser": {
+        "title": "Bei EnBW anmelden",
+        "description": "Mach das in **Chrome** (nicht Safari):\n\n1. DevTools öffnen (F12). **Geräte-Emulation** einschalten (Handy-Symbol / Strg+Shift+M) — das ist nötig, sonst endet EnBWs Login auf einer 'nicht angemeldet'-Seite.\n2. Tab **Netzwerk** öffnen und **'Log beibehalten' (Preserve log)** anhaken.\n3. Diesen Login-Link öffnen und anmelden:\n\n{authorize_url}\n\n4. Nach dem Login landest du auf 'Du bist nicht angemeldet' — das ist normal. Im Netzwerk-Log ins Filterfeld `emob` eingeben und die komplette `emob://...?code=...`-URL kopieren (Rechtsklick → Link-Adresse kopieren).\n5. Diese URL unten einfügen. Der Code ist einmalig gültig — also innerhalb von ein, zwei Minuten einfügen.",
+        "data": {
+          "redirect_url": "Eingefügte emob://-URL"
+        }
+      },
+      "token": {
+        "title": "Refresh-Token einfügen",
+        "description": "Füge einen refresh_token ein (z.B. aus get_refresh_token.py).",
+        "data": {
+          "refresh_token": "Refresh-Token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login abgelehnt. Neu starten und die frische emob://-URL / einen gültigen Token einfügen.",
+      "cannot_connect": "EnBW-/Auth0-Server nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Konto ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Anmeldung war erfolgreich."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_balance": {
+        "name": "Gutschein-Guthaben gesamt"
+      }
+    }
+  }
+}
