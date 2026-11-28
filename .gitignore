@@ -7,3 +7,6 @@ venv/
 *.zip
 .idea/
 .vscode/
+
+# Decompiled EnBW app (reverse-engineering reference, not for commit)
+decompiled/
