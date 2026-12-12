@@ -17,6 +17,9 @@ Everything is read-only and scoped to your own account.
   (min), battery charge (%) — populated during an active session; the power sensor also
   carries location / operator / EVSE id as attributes
 - `sensor` last session energy / cost / ended (from history) and charging cost this month
+- `button` stop charging — remote-stops the running session (only available while a session
+  is active). Starting a session remotely is not supported: the EnBW API gates `start` behind
+  a Firebase App Check token that only the official app can produce.
 
 **Account** (from the profile + billing endpoints, polled every 30 min)
 - `sensor` active tariff, payment method, vehicle, charging cards (count), contract status

@@ -56,6 +56,9 @@
     "binary_sensor": {
       "charging_active": { "name": "Ladevorgang aktiv" },
       "autocharge_active": { "name": "AutoCharge aktiv" }
+    },
+    "button": {
+      "stop_charging": { "name": "Ladevorgang stoppen" }
     }
   }
 }

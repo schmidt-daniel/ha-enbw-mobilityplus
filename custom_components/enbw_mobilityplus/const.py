@@ -22,6 +22,10 @@ API_BASE = "https://api.emp.emob-enbw.com/emobility-complete/api"
 WALLET_URL = f"{API_BASE}/v2/voucher/wallet"
 ACTIVE_URL = f"{API_BASE}/v2/chargings/active"
 HISTORY_URL = f"{API_BASE}/v2/chargings/history"
+# Remote-stop the running session. Needs only {"transactionId": ...} and the same
+# auth as the read endpoints (unlike /v1/chargings/start, which requires a
+# Firebase App Check token and is therefore not supported here).
+STOP_URL = f"{API_BASE}/v1/chargings/stop"
 CARDS_URL = f"{API_BASE}/v1/chargecard/list"
 INVOICES_URL = f"{API_BASE}/v1/accounting/invoice/list"
 BOOKINGS_URL = f"{API_BASE}/v1/accounting/bookings"

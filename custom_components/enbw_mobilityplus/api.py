@@ -16,6 +16,7 @@ from .const import (
     APP_VERSION,
     CONF_REFRESH_TOKEN,
     PROFILES_URL,
+    STOP_URL,
     SUBSCRIPTION_KEY,
     VERSION_CODE,
 )
@@ -114,3 +115,29 @@ class EnbwClient:
         ) as resp:
             resp.raise_for_status()
             return await resp.json()
+
+    async def stop_charging(self, transaction_id: str) -> None:
+        """Remote-stop the running charging session (POST v1/chargings/stop).
+
+        Raises aiohttp.ClientResponseError on an API error and
+        ConfigEntryAuthFailed if the token cannot be refreshed.
+        """
+        await self._ensure_token()
+        if self.account_id is None:
+            await self.fetch_profile()
+        payload = {"transactionId": transaction_id}
+        try:
+            await self._raw_post(STOP_URL, payload)
+        except aiohttp.ClientResponseError as err:
+            if err.status == 401:
+                await self._ensure_token()
+                await self._raw_post(STOP_URL, payload)
+            else:
+                raise
+
+    async def _raw_post(self, url: str, payload: dict) -> None:
+        # The stop endpoint returns an empty body (204/Void), so we don't parse it.
+        async with self._session.post(
+            url, headers=self._headers(), json=payload
+        ) as resp:
+            resp.raise_for_status()
